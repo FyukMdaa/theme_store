@@ -1,0 +1,21 @@
+;; Derived from the existing Wofi colors and the earlier palette proposal.
+;; This is a personal palette, not an official Tokyo Night distribution.
+{:name "current-dark"
+ :variant :dark
+ :palette
+ {:base00 "#1a1b26"
+  :base01 "#24283b"
+  :base02 "#414868"
+  :base03 "#505050"
+  :base04 "#787c99"
+  :base05 "#c0caf5"
+  :base06 "#cbccd1"
+  :base07 "#d5d6db"
+  :base08 "#f7768e"
+  :base09 "#ff9e64"
+  :base0A "#e0af68"
+  :base0B "#9ece6a"
+  :base0C "#73daca"
+  :base0D "#7dcfff"
+  :base0E "#bb9af7"
+  :base0F "#d18616"}}

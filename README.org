@@ -1,0 +1,102 @@
+#+title: theme_store
+
+* Purpose
+A shared color catalog for nixos-config, emacs-config and other applications.
+EDN is the theme definition, Clojure (Babashka) resolves and validates it.
+JSON and CSS are generated and committed. Consumers do not need Clojure,
+Babashka, nixpkgs or import-from-derivation to read the catalog.
+
+* Workflow
+#+begin_src sh
+nix shell nixpkgs#babashka
+bb test
+bb generate
+bb check
+git diff -- dist
+#+end_src
+
+Generate after editing themes/*.edn. Commit source and dist together.
+When removing a theme, remove its obsolete CSS file explicitly.
+The check task detects missing, modified and obsolete files.
+
+* Schema v1
+- name: lowercase ASCII identifier, digits and hyphen allowed.
+- variant: :dark or :light
+- palette: exactly base00 ... base0F, six-digit hex colors with #.
+- semantic: optional map from role keywords to palette keywords, merged
+  with the default roles from core.clj.
+
+The resolved theme contains name, variant (string), palette, semantic
+(resolved colors), and ansi (16 colors in terminal order).
+ANSI is a compatibility mapping, not a color-generation algorithm.
+Bright chromatic colors currently reuse the normal colors.
+
+Example override:
+#+begin_src clojure
+:semantic {:accent :base0E}
+#+end_src
+
+* Nix API
+#+begin_src nix
+inputs.theme-store.url = "github:FyukMdaa/theme_store";
+# in outputs / modules:
+theme = inputs.theme-store.themes.current-dark;
+background = theme.semantic.background;
+#+end_src
+
+Local evaluation:
+#+begin_src sh
+nix eval --json .#themes.current-dark
+#+end_src
+
+* Other consumers
+Read dist/themes.json (schemaVersion, themes.<name>) or import
+dist/css/current-dark.css. Each CSS variable is a resolved semantic color.
+
+Emacs face mappings belong to emacs-config, not this repository.
+For example, generate a small JSON file via your Nix config using:
+#+begin_src nix
+xdg.configFile."emacs/shared-theme.json".text =
+  builtins.toJSON inputs.theme-store.themes.current-dark;
+#+end_src
+Then read it with json-parse-buffer and map the semantic colors to faces.
+
+* Scope
+The first theme is based on the existing Wofi palette and a provisional
+Base16 expansion; it is not an official Tokyo Night theme.
+Fonts, GTK packages, cursor packages, WM choices and application-specific
+mappings remain in the consumer configs. Color generation/OKLCH and
+additional palettes can be added when needed, without expanding the public API.
+
+* Verification
+CI runs bb test and bb check. The initial archive was prepared in an
+environment without Babashka or Nix; the generated data was independently
+checked, but run the commands above before publishing.
+
+* Integration into nixos-config
+The separate nixos-config-theme.patch was prepared against the supplied
+nixos-config snapshot. In your local theme_store, copy the archive contents
+into the existing Git repository, verify them, then commit and publish.
+After publishing, in nixos-config:
+
+#+begin_src sh
+git apply --check /path/to/nixos-config-theme.patch
+git apply /path/to/nixos-config-theme.patch
+nix flake lock
+nix flake check --no-build
+#+end_src
+
+For a local test before publishing, use an absolute theme_store path:
+#+begin_src sh
+nix flake check --no-build --no-write-lock-file --override-input theme-store path:/absolute/path/to/theme_store
+#+end_src
+
+The selected palette is configured through constants.default_theme.
+The patch also migrates the old wmconfig references to desktop and represents
+terminal and launcher commands as argv lists. Application-specific mappings
+are in the respective consumer modules (Wofi, Niri, ReGreet, Ghostty).
+Ghostty now uses Home Manager's configuration and themes options; if you
+already maintain ~/.config/ghostty/config manually, migrate its settings
+before activation. The Umbriel adapter still assumes a shell-style spawn
+command; verify it against your installed version if using Umbriel.
+Emacs face mappings and GTK/cursor/icon package selections remain future work.

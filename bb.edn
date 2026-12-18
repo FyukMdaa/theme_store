@@ -1,0 +1,13 @@
+{:paths ["src" "test"]
+ :tasks
+ {generate {:doc "Generate portable theme artifacts"
+            :requires ([theme-store.core :as theme])
+            :task (theme/generate!)}
+  check {:doc "Check generated artifacts without modifying them"
+         :requires ([theme-store.core :as theme])
+         :task (theme/check!)}
+  test {:doc "Run unit tests"
+        :requires ([theme-store.core-test :as tests]
+                   [clojure.test :as t])
+        :task (let [{:keys [fail error]} (t/run-tests 'theme-store.core-test)]
+                (when (pos? (+ fail error)) (System/exit 1)))}}}

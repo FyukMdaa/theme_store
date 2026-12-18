@@ -1,0 +1,17 @@
+name: Check themes
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: DeLaGuardo/setup-clojure@13.4.0
+        with:
+          bb: '1.13.229'
+      - run: bb test
+      - run: bb check

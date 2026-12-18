@@ -1,0 +1,14 @@
+:root {
+  --accent: #7dcfff;
+  --background: #1a1b26;
+  --border: #414868;
+  --error: #f7768e;
+  --foreground: #c0caf5;
+  --inactive: #505050;
+  --info: #73daca;
+  --muted: #787c99;
+  --selection: #414868;
+  --success: #9ece6a;
+  --surface: #24283b;
+  --warning: #e0af68;
+}
